@@ -12,7 +12,7 @@ describe('admin config', () => {
   it('returns defaults including private settings to admins only', async () => {
     const admin = await loggedInAdmin(t.app);
     const res = await admin.get(`${A}/config`).expect(200);
-    expect(res.body.data.memorialTitle).toBe('House of Memories');
+    expect(res.body.data.memorialTitle).toBe('House of memories and tribute');
     expect(res.body.data.privateSettings).toBeDefined();
     expect(res.body.data.relationshipCategories).toHaveLength(8);
     expect((await request(t.app).get(`${A}/config`)).status).toBe(401);

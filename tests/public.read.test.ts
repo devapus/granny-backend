@@ -133,7 +133,7 @@ describe('public config', () => {
   it('returns defaults with categories in the required order', async () => {
     const res = await api('/public/config').expect(200);
     const d = res.body.data;
-    expect(d.memorialTitle).toBe('House of Memories');
+    expect(d.memorialTitle).toBe('House of memories and tribute');
     expect(d.introductoryMessage).toBe(
       'Though I may no longer be here beside you, the love we shared lives on in every memory. Step inside and discover the beautiful things my family and friends remember about me.',
     );

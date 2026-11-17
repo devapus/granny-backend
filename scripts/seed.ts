@@ -32,6 +32,11 @@ async function main() {
     await site.save();
     logger.info({ grandmotherDisplayName: site.grandmotherDisplayName }, 'Updated grandmother display name');
   }
+  if (site.memorialTitle === 'House of Memories') {
+    site.memorialTitle = 'House of memories and tribute';
+    await site.save();
+    logger.info({ memorialTitle: site.memorialTitle }, 'Updated memorial title');
+  }
   logger.info('Site config ensured');
 
   const created = await bootstrapAdmin(config, logger);
