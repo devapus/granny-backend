@@ -87,17 +87,16 @@ export class R2StorageService implements StorageService {
       Bucket: this.bucket,
       Key: input.key,
       ContentType: input.contentType,
-      ContentLength: input.contentLength,
+      // Size is enforced in /media/complete via HeadObject — do not sign Content-Length (browsers cannot set it on fetch).
     });
     const url = await getSignedUrl(this.getClient(), command, {
       expiresIn: input.expiresIn,
-      // content-type and content-length are signed: the client must send exactly what was declared.
-      signableHeaders: new Set(['content-type', 'content-length']),
+      signableHeaders: new Set(['content-type']),
     });
     return {
       url,
       method: 'PUT',
-      headers: { 'Content-Type': input.contentType, 'Content-Length': String(input.contentLength) },
+      headers: { 'Content-Type': input.contentType },
     };
   }
 

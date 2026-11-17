@@ -170,15 +170,18 @@ Indexes: `Tribute.submissionId` unique; `Tribute {status, relationshipCategory, 
 - **Errors**: uniform shape, correlation id on every response (`X-Correlation-Id`, client value echoed if well-formed),
   no stack traces or internal messages in production 5xx responses.
 - **Uploads**: allow-listed MIME types (JPEG/PNG/WebP/AVIF; MP4/WebM/MOV for admin videos only; SVG is rejected),
-  signed `Content-Type`/`Content-Length`, per-type size caps, and server-side magic-byte verification on `complete`.
+  signed `Content-Type` (size checked on `complete` via `HeadObject`), per-type size caps, and server-side magic-byte verification on `complete`.
   Public completion requires a short-lived signed `completionToken` bound to the media id.
 
 ## Cloudflare R2 setup
 
 1. Create a bucket and an **R2 API token** (Object Read & Write) → set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
    `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`.
-2. **CORS on the bucket** (needed for browser PUT uploads): allow origin `FRONTEND_ORIGIN`, methods `PUT`/`GET`/`HEAD`,
-   headers `Content-Type`, `Content-Length`.
+2. **CORS on the bucket** (required for browser PUT uploads). In Cloudflare → R2 → your bucket → **Settings → CORS**,
+   paste a policy like [`docs/r2-bucket-cors.example.json`](docs/r2-bucket-cors.example.json): set `AllowedOrigins` to the
+   exact value(s) in `FRONTEND_ORIGIN` (scheme + host + port, no trailing slash), methods `PUT`/`GET`/`HEAD`, headers
+   `Content-Type` only. Without this, the browser’s `OPTIONS` preflight to `*.r2.cloudflarestorage.com` fails and uploads
+   never start.
 3. For public delivery, attach a custom domain / enable the public `r2.dev` URL and set `R2_PUBLIC_BASE_URL`.
    Otherwise short-lived signed URLs are generated.
 4. Optional lifecycle rule to purge never-completed objects under `tributes/` after a few days (their DB records expire automatically).

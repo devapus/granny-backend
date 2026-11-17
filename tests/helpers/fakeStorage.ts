@@ -13,7 +13,7 @@ export class FakeStorage implements StorageService {
     return {
       url: `https://fake-r2.test/upload/${input.key}?sig=abc`,
       method: 'PUT',
-      headers: { 'Content-Type': input.contentType, 'Content-Length': String(input.contentLength) },
+      headers: { 'Content-Type': input.contentType },
     };
   }
   put(key: string, body: Buffer, contentType = 'application/octet-stream') {
